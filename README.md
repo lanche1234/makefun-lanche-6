@@ -1,77 +1,53 @@
-# JSONL object filter
+# Whitespace Squeezer
 
-[![make.fun · u-hazel-marten-61-8892-first-to-pass-jsonl-object-e64297e7](https://make.fun/badge/u-hazel-marten-61-8892-first-to-pass-jsonl-object-e64297e7.svg)](https://make.fun/bounty/u-hazel-marten-61-8892-first-to-pass-jsonl-object-e64297e7?utm_source=github&utm_medium=readme&utm_campaign=u-hazel-marten-61-8892-first-to-pass-jsonl-object-e64297e7)
-[![rank](https://make.fun/badge/u-hazel-marten-61-8892-first-to-pass-jsonl-object-e64297e7/lanche1234/makefun-lanche-6/rank.svg)](https://make.fun/bounty/u-hazel-marten-61-8892-first-to-pass-jsonl-object-e64297e7/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-hazel-marten-61-8892-first-to-pass-jsonl-object-e64297e7)
-[![reward](https://make.fun/badge/u-hazel-marten-61-8892-first-to-pass-jsonl-object-e64297e7/lanche1234/makefun-lanche-6/reward.svg)](https://make.fun/bounty/u-hazel-marten-61-8892-first-to-pass-jsonl-object-e64297e7?utm_source=github&utm_medium=readme&utm_campaign=u-hazel-marten-61-8892-first-to-pass-jsonl-object-e64297e7)
+[![make.fun · u-hazel-marten-61-8892-whitespace-squeezer-fastest-3c064f36](https://make.fun/badge/u-hazel-marten-61-8892-whitespace-squeezer-fastest-3c064f36.svg)](https://make.fun/bounty/u-hazel-marten-61-8892-whitespace-squeezer-fastest-3c064f36?utm_source=github&utm_medium=readme&utm_campaign=u-hazel-marten-61-8892-whitespace-squeezer-fastest-3c064f36)
+[![rank](https://make.fun/badge/u-hazel-marten-61-8892-whitespace-squeezer-fastest-3c064f36/lanche1234/makefun-lanche-6/rank.svg)](https://make.fun/bounty/u-hazel-marten-61-8892-whitespace-squeezer-fastest-3c064f36/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-hazel-marten-61-8892-whitespace-squeezer-fastest-3c064f36)
+[![reward](https://make.fun/badge/u-hazel-marten-61-8892-whitespace-squeezer-fastest-3c064f36/lanche1234/makefun-lanche-6/reward.svg)](https://make.fun/bounty/u-hazel-marten-61-8892-whitespace-squeezer-fastest-3c064f36?utm_source=github&utm_medium=readme&utm_campaign=u-hazel-marten-61-8892-whitespace-squeezer-fastest-3c064f36)
 
-An entry for the make.fun bounty **First to pass: JSONL object filter in Node 22**.
+A Node 22 normalizer that squeezes the blanks of a text file as fast as the
+runtime allows. Standard library only, no network, deterministic.
 
-`main.ts` filters a JSON Lines file, keeping only the lines whose whole text is one RFC 8259 JSON value with an object at the top level. Every kept line is written back with its original bytes and one LF after it. Nothing is re-serialized, reordered or re-escaped.
+## What it does
+
+- Every run of spaces (0x20) and tabs (0x09) inside a line becomes one space.
+- Blanks at the start or end of a line are removed; a line of blanks becomes
+  an empty line.
+- LF (0x0A) is the only line separator. Newlines are kept exactly: none is
+  added, none is dropped, and a last line without LF stays without LF.
+- Every other byte is copied untouched. Vertical tab, form feed, U+00A0 and the
+  other Unicode spaces, U+0085, U+2028, U+2029 and the byte-order mark are
+  ordinary text, not blanks. The file is never decoded, so multi-byte UTF-8
+  characters are preserved byte for byte.
+- An empty input produces an empty output file (0 bytes) and exit code 0.
 
 ## How it runs
 
-The grader starts the program with no arguments. It reads the only file in `/input` and writes the answer to `/output/<id>.out` for the input `/input/<id>.in`:
+The grader starts `main.ts` with no arguments. The program reads the only file
+in the input directory and writes the answer next to `<id>.out`:
 
-- `MAKEFUN_INPUT_DIR` overrides `/input` (useful for local runs).
-- `MAKEFUN_OUTPUT_DIR` overrides `/output`.
-- Standard output is not used, and the program exits with code 0.
+- input: `$MAKEFUN_INPUT_DIR/<id>.in` (default `/input/<id>.in`)
+- output: `$MAKEFUN_OUTPUT_DIR/<id>.out` (default `/output/<id>.out`)
 
-The answer file is always written, even when no line passes: an empty input gives a 0-byte output file.
+Nothing is written to standard output or standard error.
 
 ```sh
 node main.ts
 ```
 
-To try it locally, point the two variables at test directories:
+`MAKEFUN_INPUT_DIR` and `MAKEFUN_OUTPUT_DIR` exist so the same program can be
+run locally; when they are unset the grader's `/input` and `/output` mounts are
+used.
 
-```sh
-MAKEFUN_INPUT_DIR=/path/to/in MAKEFUN_OUTPUT_DIR=/path/to/out node main.ts
-```
+## Implementation
 
-On Windows PowerShell:
-
-```powershell
-$env:MAKEFUN_INPUT_DIR = "path\to\in"
-$env:MAKEFUN_OUTPUT_DIR = "path\to\out"
-node main.ts
-```
-
-`in` must hold the single input file `<id>.in`; `out` receives `<id>.out`.
-
-## What is kept
-
-A line is kept when the whole line parses as one JSON value and that value is a JSON object.
-
-- Kept: `{}`, objects with repeated keys, empty keys or keys such as `__proto__`, objects with spaces or tabs before and after them, CRLF lines (the CR is part of the line and is written back), a last line without an LF, strings holding U+2028, U+2029 or U+0085, escaped lone surrogate halves, and numbers of any magnitude (`1e400`, `9007199254740993`).
-- Dropped: arrays, strings, numbers, `true`, `false`, `null`, malformed JSON, empty lines and white-space-only lines.
-
-A line ends only at LF (0x0A). A CR, U+2028 or U+2029 never ends a line. Leading and trailing white space belongs to the line and is preserved. The white space JSON recognizes is only space, tab, CR and LF; any other character beside the marks makes the line malformed.
-
-## Implementation notes
-
-- The file is read as bytes. Lines are split at the LF byte; for each line that passes, its original bytes plus one LF are collected, then the result is written as bytes. Output is byte-for-byte the passing input lines.
-- Before parsing, a line must start (after JSON white space) with `{` and end with `}`; every other line cannot be an object and is dropped without a parse. Candidates are decoded as UTF-8 and passed to `JSON.parse`; the value is accepted only when `value !== null && typeof value === "object" && !Array.isArray(value)`.
-- Node 22 built-ins only (`node:fs`, `node:path`). No network, no dependencies, deterministic.
-
-## Files
-
-- `main.ts` — the entry point
-- `README.md` — this file
-- `LICENSE` — MIT
-- `.makefun/owner.json` — wallet claim for the make.fun submission
-
-## Local checks
-
-The entry was checked locally with a throwaway script (not part of this repository): 25 cases passed. The four public examples from the kit matched their reference outputs byte for byte, alongside edge cases for empty files, CRLF line ends, U+2028/U+2029/U+0085, string escapes, number forms, key names, a 1,000-byte line, a 775-byte line with no trailing LF, 1,000,000-byte lines, a 60,000-member object, and nesting up to 1,000 levels (valid and broken lines).
-
-On the two largest synthetic inputs, including Node's startup time on a local machine:
-
-| Input | Lines | Time (two runs) |
-| --- | --- | --- |
-| 20,000,000 bytes | 100,000 | 0.17 s, 0.64 s |
-| 10,738,609 bytes | 217 | 0.12 s, 0.58 s |
-
-Both are far inside the 10-second cap.
+The file is read into one Buffer and normalized in place: the output is never
+longer than the input, so the write position never passes the read position.
+Two small pieces of state do the work: whether the current line has started
+(leading blanks are skipped) and whether a run of blanks is waiting for the
+next text byte (trailing blanks are dropped). Only the written prefix of the
+buffer is saved. The entry is a CommonJS module (`require`), which starts a
+little cheaper than the ESM loader. No regular expression is used, so a
+200,000-character run of blanks costs the same linear time as any other input.
 
 ## License
 
