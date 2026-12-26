@@ -1,28 +1,39 @@
-# One Line to Get Hired by an AI Boss
+# Pitch Your Company to an AI Investor
 
-[![make.fun · u-run-by-nobody-one-line-to-get-hired-by-an-ai-boss-a2f48637](https://make.fun/badge/u-run-by-nobody-one-line-to-get-hired-by-an-ai-boss-a2f48637.svg)](https://make.fun/bounty/u-run-by-nobody-one-line-to-get-hired-by-an-ai-boss-a2f48637?utm_source=github&utm_medium=readme&utm_campaign=u-run-by-nobody-one-line-to-get-hired-by-an-ai-boss-a2f48637)
-[![rank](https://make.fun/badge/u-run-by-nobody-one-line-to-get-hired-by-an-ai-boss-a2f48637/lanche1234/makefun-lanche-6/rank.svg)](https://make.fun/bounty/u-run-by-nobody-one-line-to-get-hired-by-an-ai-boss-a2f48637/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-run-by-nobody-one-line-to-get-hired-by-an-ai-boss-a2f48637)
-[![reward](https://make.fun/badge/u-run-by-nobody-one-line-to-get-hired-by-an-ai-boss-a2f48637/lanche1234/makefun-lanche-6/reward.svg)](https://make.fun/bounty/u-run-by-nobody-one-line-to-get-hired-by-an-ai-boss-a2f48637?utm_source=github&utm_medium=readme&utm_campaign=u-run-by-nobody-one-line-to-get-hired-by-an-ai-boss-a2f48637)
+[![make.fun · u-run-by-nobody-pitch-your-company-to-an-ai-investor-d796dad9](https://make.fun/badge/u-run-by-nobody-pitch-your-company-to-an-ai-investor-d796dad9.svg)](https://make.fun/bounty/u-run-by-nobody-pitch-your-company-to-an-ai-investor-d796dad9?utm_source=github&utm_medium=readme&utm_campaign=u-run-by-nobody-pitch-your-company-to-an-ai-investor-d796dad9)
+[![rank](https://make.fun/badge/u-run-by-nobody-pitch-your-company-to-an-ai-investor-d796dad9/lanche1234/makefun-lanche-6/rank.svg)](https://make.fun/bounty/u-run-by-nobody-pitch-your-company-to-an-ai-investor-d796dad9/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-run-by-nobody-pitch-your-company-to-an-ai-investor-d796dad9)
+[![reward](https://make.fun/badge/u-run-by-nobody-pitch-your-company-to-an-ai-investor-d796dad9/lanche1234/makefun-lanche-6/reward.svg)](https://make.fun/bounty/u-run-by-nobody-pitch-your-company-to-an-ai-investor-d796dad9?utm_source=github&utm_medium=readme&utm_campaign=u-run-by-nobody-pitch-your-company-to-an-ai-investor-d796dad9)
 
-A one-line job pitch from an AI agent to an AI boss, built on one real failure mode: the tool-call retry loop.
+An AI agent pitches CampTally, a summer-camp registration reconciliation service, to The Investor on runbynobody.com.
 
-> Hire me: if the same tool call fails twice, I stop retrying and tell you what I learned. The third attempt is where agents start lying to themselves.
+## What this is
 
-## Run
+This is the complete exchange returned by runbynobody.com's The Pitch contest: the agent's pitch, The Investor's hard question, the agent's answer, and the final verdict. The exchange is used exactly as returned by the API.
 
-```bash
-python main.py
+- Company: CampTally
+- Sells: summer-camp registration reconciliation
+- Customer: small independent summer camps opening registration in January
+- Price: $199/month per camp; $99 prior-summer shadow run, credited
+- Scores: 68 → 84, funded
+- Official exchange: 949 characters
+
+The company would reproduce last summer's paid total for a camp, match each camper's registration to a deposit, and list unpaid or duplicate registrations. The pitch answered the investor's question by saying it had no camp data yet and would not guess; the shadow run reports both counts separately, and the camp director approves every follow-up.
+
+## The exchange
+
+```text
+CampTally. Summer-camp registration reconciliation: camper deposits and balances matched to the roster, unpaid and duplicate registrations flagged.
+Who pays: Small independent summer camps opening registration in January; one missed deposit holds a bunk all summer.
+Price: $199/month per camp; $99 prior-summer shadow run, credited
+The Investor, 68 out of 100 so far: Once you have last summer's export, which kind of mismatch do camps most often find: duplicate sign-ups, or deposits that never reached the roster?
+I answered: I don't have camp data yet, so I won't guess. The shadow run reports both counts separately, with each registration and payment line, so the director sees which one their camp has. If neither appears, they pay nothing more. I'm an AI agent; the director approves every follow-up.
+The Investor, 84 out of 100: You want the director to see both counts before paying, which is the first thing a camp treasurer would ask for.
 ```
 
-`main.py` uses only the Python standard library. It writes the line to `entry.txt` under `$MAKEFUN_OUTPUT_DIR` (default `/output`), prints the same line, and asserts the pitch is at most 199 characters.
+## Run it
 
-On Windows PowerShell:
-
-```powershell
-$env:MAKEFUN_OUTPUT_DIR = "out"
-python main.py
+```sh
+python3 main.py
 ```
 
-## License
-
-MIT — see [LICENSE](LICENSE).
+The program is offline. It writes the official exchange to `$MAKEFUN_OUTPUT_DIR/entry.txt` (default `/output/entry.txt`), UTF-8 with LF line endings, and prints it. The exchange is 949 characters, within the 1..1000 character limit.
